@@ -2,6 +2,7 @@
 
 import { deleteProductAction, duplicateProductAction, printProductsAction, reprocessProductAction, updateProductAction } from "@/actions/events";
 import { InlineEdit } from "@/components/inline-edit";
+import { toast } from "@/components/toast";
 import { eventTabQuery, type EventTab } from "@/lib/event-tabs";
 import {
   PRODUCT_TYPE_LABEL_KEYS,
@@ -33,7 +34,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, ChevronLeft, ChevronRight, CopyPlus, MoreHorizontal, Printer, RefreshCw } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, CopyPlus, Loader2, MoreHorizontal, Printer, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -95,6 +96,7 @@ export function ProductDetail({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [reprocessing, setReprocessing] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [printing, setPrinting] = useState(false);
 
   const canEdit = canManage && eventActive;
@@ -229,6 +231,10 @@ export function ProductDetail({
                   setDuplicating(false);
                   if (res?.error) setError(res.error);
                   else if (res?.id) {
+                    toast.add({
+                      title: t("duplicateSuccess"),
+                      type: "success",
+                    });
                     router.push(
                       `/events/${eventId}/products/${res.id}${eventTabQuery(fromTab)}`,
                     );
@@ -330,18 +336,31 @@ export function ProductDetail({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("keep")}</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>
+              {t("keep")}
+            </AlertDialogCancel>
             <AlertDialogAction
+              disabled={deleting}
               onClick={async () => {
+                setError(null);
+                setDeleting(true);
                 const res = await deleteProductAction({ productId: product.id });
-                if (res?.error) setError(res.error);
-                else {
-                  router.push(`/events/${eventId}${eventTabQuery(fromTab)}`);
-                  router.refresh();
+                if (res?.error) {
+                  setDeleting(false);
+                  setError(res.error);
+                  return;
                 }
+                setDeleteOpen(false);
+                toast.add({
+                  title: t("deleteSuccess"),
+                  type: "success",
+                });
+                router.push(`/events/${eventId}${eventTabQuery(fromTab)}`);
+                router.refresh();
               }}
             >
-              {t("delete")}
+              {deleting && <Loader2 className="animate-spin" />}
+              {deleting ? t("deletingEllipsis") : t("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
