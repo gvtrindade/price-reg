@@ -4,6 +4,7 @@ import {
   MEGA_BAZAR_EVENT_TITLE,
   normalizeSearchTerm,
 } from "@/lib/mega-bazar";
+import { ProductStatus } from "@/lib/product-status";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/prisma/generated/client";
 
@@ -53,6 +54,7 @@ export async function listMegaBazarBooksAction(data: {
   const where: Prisma.ProductWhereInput = {
     eventId: event.id,
     price: { not: null },
+    status: { not: ProductStatus.DELETED },
   };
 
   // Filter in memory for search so accents and case are ignored on both

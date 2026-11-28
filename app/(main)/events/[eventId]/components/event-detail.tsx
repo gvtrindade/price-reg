@@ -39,6 +39,7 @@ import {
   PRINTING_IN_PROGRESS_STATUSES,
   PRINTING_DONE_STATUSES,
 } from "@/lib/product-status";
+import type { ProductType } from "@/lib/product-type";
 import { normalizeEventTab, type EventTab } from "@/lib/event-tabs";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
@@ -46,6 +47,7 @@ import { useEffect, useState } from "react";
 
 export interface ProductRow {
   id: string;
+  type: ProductType;
   title: string | null;
   author: string | null;
   code: string | null;
@@ -87,6 +89,7 @@ export function EventDetail({
   canManageProducts,
   users,
   assignedUserIds,
+  deletedProductCount,
   initialTab,
 }: {
   event: EventData;
@@ -95,6 +98,7 @@ export function EventDetail({
   canManageProducts: boolean;
   users: EventMemberUser[];
   assignedUserIds: string[];
+  deletedProductCount: number;
   initialTab: EventTab;
 }) {
   const t = useTranslations("EventDetail");
@@ -322,7 +326,10 @@ export function EventDetail({
         </Tabs.Panel>
 
         <Tabs.Panel value="stats">
-          <StatsTab products={event.products} />
+          <StatsTab
+            products={event.products}
+            deletedProductCount={deletedProductCount}
+          />
         </Tabs.Panel>
       </Tabs.Root>
 

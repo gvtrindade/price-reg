@@ -7,6 +7,8 @@ export enum ProductStatus {
   QUEUED = "queued",
   PRINTING = "printing",
   PRINTED = "printed",
+  SOLD = "sold",
+  DELETED = "deleted",
 }
 
 export const PRODUCT_STATUS_LABEL_KEYS: Record<ProductStatus, string> = {
@@ -18,6 +20,8 @@ export const PRODUCT_STATUS_LABEL_KEYS: Record<ProductStatus, string> = {
   [ProductStatus.QUEUED]: "queued",
   [ProductStatus.PRINTING]: "printing",
   [ProductStatus.PRINTED]: "printed",
+  [ProductStatus.SOLD]: "sold",
+  [ProductStatus.DELETED]: "deleted",
 };
 
 export const REPROCESSABLE_STATUSES: readonly string[] = [
@@ -59,4 +63,5 @@ export const EDITABLE_PRODUCT_STATUSES: readonly string[] = [
   ProductStatus.PROCESSED,
   ProductStatus.ERROR,
   ProductStatus.NOT_FOUND,
+  ProductStatus.SOLD,
 ];

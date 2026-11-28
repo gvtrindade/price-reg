@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { ProductStatus } from "@/lib/product-status";
 import { prisma } from "@/lib/prisma";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
@@ -84,9 +85,9 @@ export async function POST(request: NextRequest) {
   const { count } = await prisma.product.updateMany({
     where: {
       externalId: { in: externalIds },
-      isSold: false,
+      status: { notIn: [ProductStatus.SOLD, ProductStatus.DELETED] },
     },
-    data: { isSold: true },
+    data: { status: ProductStatus.SOLD },
   });
 
   console.info(

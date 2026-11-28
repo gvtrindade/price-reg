@@ -1,4 +1,5 @@
 import { CreateEventDialog } from "./components/create-event-dialog";
+import { ProductStatus } from "@/lib/product-status";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
@@ -18,13 +19,25 @@ export default async function EventsPage() {
     prisma.event.findMany({
       where: { status: "ACTIVE" },
       orderBy: { createdAt: "desc" },
-      include: { _count: { select: { products: true } } },
+      include: {
+        _count: {
+          select: {
+            products: { where: { status: { not: ProductStatus.DELETED } } },
+          },
+        },
+      },
     }),
     isManager
       ? prisma.event.findMany({
           where: { status: "INACTIVE" },
           orderBy: { createdAt: "desc" },
-          include: { _count: { select: { products: true } } },
+          include: {
+            _count: {
+              select: {
+                products: { where: { status: { not: ProductStatus.DELETED } } },
+              },
+            },
+          },
         })
       : Promise.resolve([]),
   ]);

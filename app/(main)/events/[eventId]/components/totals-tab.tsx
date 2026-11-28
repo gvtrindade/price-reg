@@ -4,6 +4,7 @@ import { listEventProductsPageAction } from "@/actions/events";
 import { CONSERVATION_LABELS } from "./event-detail";
 import { SearchInput } from "@/components/ui/search-input";
 import { eventTabQuery } from "@/lib/event-tabs";
+import { ProductStatus } from "@/lib/product-status";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -16,7 +17,7 @@ interface TotalsProduct {
   code: string | null;
   conservationState: string;
   price: string | null;
-  isSold: boolean;
+  status: string;
 }
 
 type ConservationKey = "asNew" | "nearFine" | "good" | "fair";
@@ -189,7 +190,9 @@ export function TotalsTab({
                 <Link
                   href={`/events/${eventId}/products/${product.id}${eventTabQuery(tab)}`}
                   className={`flex min-w-0 flex-1 items-center gap-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-lg -m-2 p-2 ${
-                    product.isSold ? "line-through opacity-60" : ""
+                    product.status === ProductStatus.SOLD
+                      ? "line-through opacity-60"
+                      : ""
                   }`}
                 >
                   <div className="min-w-0 flex-1">

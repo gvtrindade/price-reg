@@ -22,6 +22,8 @@ const STATUSES: ProductStatus[] = [
   ProductStatus.QUEUED,
   ProductStatus.PRINTING,
   ProductStatus.PRINTED,
+  ProductStatus.SOLD,
+  ProductStatus.DELETED,
 ];
 
 export function StatusGuideDialog({

@@ -1,3 +1,4 @@
+import { ProductStatus } from "@/lib/product-status";
 import { ProductType } from "@/lib/product-type";
 import { prisma } from "@/lib/prisma";
 import { verifyWebhookToken } from "@/lib/webhook-token";
@@ -131,6 +132,9 @@ export async function POST(request: NextRequest) {
 
   const target = product ?? (await prisma.product.findUnique({ where: { id: productId } }));
   if (!target) return NextResponse.json({ error: "product not found" }, { status: 404 });
+  // A late valuation must not bring a deleted product back into the lists.
+  if (target.status === ProductStatus.DELETED)
+    return NextResponse.json({ ok: true });
 
   const data: Prisma.ProductUpdateInput = {};
   if (isError) {

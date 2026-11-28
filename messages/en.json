@@ -18,7 +18,9 @@
     "notFound": "Not found",
     "queued": "Queued",
     "printing": "Printing",
-    "printed": "Printed"
+    "printed": "Printed",
+    "sold": "Sold",
+    "deleted": "Deleted"
   },
   "HomePage": {
     "title": "Hello world!"
@@ -135,7 +137,9 @@
     "notFound": "The price service could not find a valuation for this product. Check its details and reprocess it.",
     "queued": "The product was selected for printing and is waiting for the print service.",
     "printing": "The print job is in progress.",
-    "printed": "The label was printed successfully."
+    "printed": "The label was printed successfully.",
+    "sold": "The product was sold in the store and removed from the available catalog.",
+    "deleted": "The product was deleted from the store catalog and hidden from the lists."
   },
   "Settings": {
     "title": "Settings",
@@ -321,7 +325,7 @@
     "openProduct": "Open product",
     "deleteProduct": "Delete product",
     "deleteProductConfirmTitle": "Delete this product?",
-    "deleteProductConfirmDescription": "\"{name}\" will be permanently deleted.",
+    "deleteProductConfirmDescription": "\"{name}\" will be marked as deleted and hidden from the lists.",
     "delete": "Delete",
     "backToEvents": "Back to events",
     "processingTab": "Processing",
@@ -372,6 +376,11 @@
     "printedInPeriod": "{count, plural, =0 {No tags printed} one {# tag printed} other {# tags printed}} in this period",
     "noRegistrations": "No registrations in this period.",
     "noActivity": "No activity in this period.",
+    "deletedProducts": "Deleted products",
+    "deletedProductsDescription": "Products marked as deleted and hidden from the lists.",
+    "deletedCount": "Deleted items",
+    "soldByCategory": "Sold products by category",
+    "soldByCategoryDescription": "Number of sold products in each category, all time.",
     "registrationsByVolunteer": "Registrations by volunteer",
     "registrationsByVolunteerDescription": "Number of products registered by each volunteer, all time.",
     "printedByVolunteer": "Tags printed by volunteer",
@@ -399,7 +408,7 @@
     "actions": "Product actions",
     "deleteProduct": "Delete product",
     "deleteConfirmTitle": "Delete this product?",
-    "deleteConfirmDescription": "“{name}” will be permanently deleted.",
+    "deleteConfirmDescription": "“{name}” will be marked as deleted and hidden from the lists.",
     "keep": "Keep",
     "delete": "Delete",
     "unnamed": "Unnamed",

@@ -438,7 +438,12 @@ export async function updateProductAction(data: {
         event: { select: { id: true, status: true } },
       },
     });
-    if (!product || product.event.status !== "ACTIVE") return { error: t("productNotFound") };
+    if (
+      !product ||
+      product.event.status !== "ACTIVE" ||
+      product.status === ProductStatus.DELETED
+    )
+      return { error: t("productNotFound") };
     if (!(await requireEventManager(product.event.id))) return { error: t("notManager") };
 
     // A product that the valuation service could not register becomes printable
@@ -610,6 +615,7 @@ export async function listEventProductsPageAction(data: {
 
       const where: Prisma.ProductWhereInput = {
         eventId: data.eventId,
+        status: { not: ProductStatus.DELETED },
         ...(query
           ? {
               OR: [
@@ -633,7 +639,7 @@ export async function listEventProductsPageAction(data: {
             code: true,
             conservationState: true,
             price: true,
-            isSold: true,
+            status: true,
           },
         }),
         prisma.product.count({ where }),
@@ -662,9 +668,10 @@ export async function deleteProductAction(data: { productId: string }) {
 
     const product = await prisma.product.findUnique({
       where: { id: data.productId },
-      select: { eventId: true, externalId: true },
+      select: { eventId: true, externalId: true, status: true },
     });
-    if (!product) return { error: t("productNotFound") };
+    if (!product || product.status === ProductStatus.DELETED)
+      return { error: t("productNotFound") };
     if (!(await requireEventManager(product.eventId))) return { error: t("notManager") };
 
     // A product with a catalog id must be removed from the store first. Only a
@@ -697,7 +704,11 @@ export async function deleteProductAction(data: { productId: string }) {
         return { error: t("priceFinderRejected") };
     }
 
-    await prisma.product.delete({ where: { id: data.productId } });
+    // Soft delete: keep the row for statistics, but hide it from every list.
+    await prisma.product.update({
+      where: { id: data.productId },
+      data: { status: ProductStatus.DELETED },
+    });
     return { error: null };
   });
 }
@@ -716,10 +727,16 @@ export async function duplicateProductAction(data: { productId: string }) {
         conservationState: true,
         price: true,
         priced: true,
+        status: true,
         event: { select: { id: true, status: true } },
       },
     });
-    if (!product || product.event.status !== "ACTIVE") return { error: t("productNotFound") };
+    if (
+      !product ||
+      product.event.status !== "ACTIVE" ||
+      product.status === ProductStatus.DELETED
+    )
+      return { error: t("productNotFound") };
     const session = await requireEventManager(product.event.id);
     if (!session) return { error: t("notManager") };
 
@@ -798,7 +815,10 @@ export async function printProductsAction(data: { eventId: string; productIds: s
       include: {
         printTemplate: { select: { blob: true } },
         products: {
-          where: { id: { in: data.productIds } },
+          where: {
+            id: { in: data.productIds },
+            status: { not: ProductStatus.DELETED },
+          },
           select: {
             id: true,
             title: true,
@@ -871,7 +891,10 @@ export async function printProductsAction(data: { eventId: string; productIds: s
     }
 
     await prisma.product.updateMany({
-      where: { id: { in: data.productIds } },
+      where: {
+        id: { in: data.productIds },
+        status: { not: ProductStatus.DELETED },
+      },
       data: { status: "printing" },
     });
 

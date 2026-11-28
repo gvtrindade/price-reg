@@ -3,6 +3,11 @@
 import { ProductRow } from "./event-detail";
 import { Button } from "@/components/ui/button";
 import {
+  PRODUCT_TYPE_LABEL_KEYS,
+  PRODUCT_TYPE_OPTIONS,
+} from "@/lib/product-type";
+import { ProductStatus } from "@/lib/product-status";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -46,8 +51,15 @@ interface DayBucket {
   printed: number;
 }
 
-export function StatsTab({ products }: { products: ProductRow[] }) {
+export function StatsTab({
+  products,
+  deletedProductCount,
+}: {
+  products: ProductRow[];
+  deletedProductCount: number;
+}) {
   const t = useTranslations("StatsTab");
+  const tType = useTranslations("ProductType");
   const locale = useLocale();
   const [period, setPeriod] = useState<Period>("7d");
 
@@ -188,6 +200,19 @@ export function StatsTab({ products }: { products: ProductRow[] }) {
     );
   }, [products, t]);
 
+  const soldByCategory = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const product of products) {
+      if (product.status !== ProductStatus.SOLD) continue;
+      counts.set(product.type, (counts.get(product.type) ?? 0) + 1);
+    }
+    return PRODUCT_TYPE_OPTIONS.map((type) => ({
+      key: type,
+      name: tType(PRODUCT_TYPE_LABEL_KEYS[type]),
+      count: counts.get(type) ?? 0,
+    }));
+  }, [products, tType]);
+
   return (
     <div className="space-y-8">
       <section className="space-y-3">
@@ -288,6 +313,47 @@ export function StatsTab({ products }: { products: ProductRow[] }) {
         {buckets.length === 0 && (
           <p className="text-sm text-muted-foreground">{t("noActivity")}</p>
         )}
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-xl font-semibold">{t("deletedProducts")}</h2>
+          <p className="text-sm text-muted-foreground">
+            {t("deletedProductsDescription")}
+          </p>
+        </div>
+        <div className="rounded-lg border p-4">
+          <p className="text-sm text-muted-foreground">
+            {t("deletedCount")}
+          </p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">
+            {deletedProductCount}
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-xl font-semibold">{t("soldByCategory")}</h2>
+          <p className="text-sm text-muted-foreground">
+            {t("soldByCategoryDescription")}
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {soldByCategory.map((category) => (
+            <div
+              key={category.key}
+              className="rounded-lg border p-4"
+            >
+              <p className="text-sm text-muted-foreground">
+                {category.name}
+              </p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">
+                {category.count}
+              </p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <RankSection

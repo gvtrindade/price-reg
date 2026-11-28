@@ -1,7 +1,11 @@
 import { auth } from "@/lib/auth";
 import { isManagerRole } from "@/lib/event-access";
 import { normalizeEventTab } from "@/lib/event-tabs";
-import { REPROCESSABLE_STATUSES, PROCESSING_STATUSES } from "@/lib/product-status";
+import {
+  REPROCESSABLE_STATUSES,
+  PROCESSING_STATUSES,
+  ProductStatus,
+} from "@/lib/product-status";
 import { prisma } from "@/lib/prisma";
 import { ProductDetail } from "./components/product-detail";
 import { headers } from "next/headers";
@@ -24,7 +28,11 @@ export default async function ProductDetailPage({
   const { tab } = await searchParams;
   const fromTab = normalizeEventTab(tab);
   const product = await prisma.product.findFirst({
-    where: { id: productId, eventId },
+    where: {
+      id: productId,
+      eventId,
+      status: { not: ProductStatus.DELETED },
+    },
     include: {
       event: {
         select: {

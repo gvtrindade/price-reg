@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { isManagerRole } from "@/lib/event-access";
 import { normalizeEventTab } from "@/lib/event-tabs";
+import { ProductStatus } from "@/lib/product-status";
 import { prisma } from "@/lib/prisma";
 import { EventDetail } from "./components/event-detail";
 import { headers } from "next/headers";
@@ -26,9 +27,11 @@ export default async function EventDetailPage({
     where: { id: eventId },
     include: {
       products: {
+        where: { status: { not: ProductStatus.DELETED } },
         orderBy: { createdAt: "desc" },
         select: {
           id: true,
+          type: true,
           title: true,
           author: true,
           code: true,
@@ -41,6 +44,11 @@ export default async function EventDetailPage({
           printedAt: true,
           printedById: true,
           printedBy: { select: { name: true } },
+        },
+      },
+      _count: {
+        select: {
+          products: { where: { status: ProductStatus.DELETED } },
         },
       },
       printTemplate: {
@@ -85,6 +93,7 @@ export default async function EventDetailPage({
       canManageProducts={canManageProducts}
       users={users}
       assignedUserIds={assignedUserIds}
+      deletedProductCount={event._count.products}
       initialTab={initialTab}
     />
   );

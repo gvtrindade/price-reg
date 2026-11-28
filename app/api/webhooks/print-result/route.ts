@@ -1,3 +1,4 @@
+import { ProductStatus } from "@/lib/product-status";
 import { prisma } from "@/lib/prisma";
 import { verifyPrintResultWebhookToken } from "@/lib/webhook-token";
 import type { NextRequest } from "next/server";
@@ -96,7 +97,12 @@ export async function POST(request: NextRequest) {
   let externalIdCount = 0;
   for (const [productId, externalId] of externalIds) {
     const { count } = await prisma.product.updateMany({
-      where: { id: productId, eventId, externalId: null },
+      where: {
+        id: productId,
+        eventId,
+        externalId: null,
+        status: { not: ProductStatus.DELETED },
+      },
       data: { externalId },
     });
     externalIdCount += count;
@@ -119,7 +125,11 @@ export async function POST(request: NextRequest) {
   let count = 0;
   if (productIds.length > 0) {
     ({ count } = await prisma.product.updateMany({
-      where: { id: { in: productIds }, eventId },
+      where: {
+        id: { in: productIds },
+        eventId,
+        status: { not: ProductStatus.DELETED },
+      },
       data: {
         status: newStatus,
         printedAt: new Date(),
@@ -141,7 +151,11 @@ export async function POST(request: NextRequest) {
 
   if (errorProductIds.length > 0) {
     const { count: errorCount } = await prisma.product.updateMany({
-      where: { id: { in: errorProductIds }, eventId },
+      where: {
+        id: { in: errorProductIds },
+        eventId,
+        status: { not: ProductStatus.DELETED },
+      },
       data: { status: "error" },
     });
     if (errorCount > 0) {
