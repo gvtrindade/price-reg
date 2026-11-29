@@ -54,7 +54,7 @@ export async function listMegaBazarBooksAction(data: {
   const where: Prisma.ProductWhereInput = {
     eventId: event.id,
     price: { not: null },
-    status: { not: ProductStatus.DELETED },
+    status: ProductStatus.PRINTED,
   };
 
   // Filter in memory for search so accents and case are ignored on both
